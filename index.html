@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cotizador de Seguros Agro — Demo</title>
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --radius: 12px;
+      --shadow: 0 10px 25px -5px rgb(0 0 0 / 0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #14532d 0%, #0f172a 100%);
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    header .badge {
+      background: var(--accent);
+      color: #052e16;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.5rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 0;
+      height: calc(100vh - 70px);
+      max-height: calc(100vh - 70px);
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+        grid-template-rows: 50vh 1fr;
+        height: auto;
+        max-height: none;
+      }
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      min-height: 350px;
+      background: #1e293b;
+    }
+
+    .sidebar {
+      background: var(--card);
+      border-left: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { border-left: none; border-top: 1px solid var(--border); }
+    }
+
+    .section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .card {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--accent);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.75rem 1.25rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #052e16;
+      width: 100%;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--muted);
+      background: #1e293b;
+    }
+
+    .btn-danger {
+      background: transparent;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      font-size: 0.85rem;
+      padding: 0.45rem 0.75rem;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    .info-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem;
+      font-size: 0.9rem;
+    }
+
+    .info-box .value {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.35rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .info-row:last-child { border-bottom: none; }
+
+    .info-row .label { color: var(--muted); }
+    .info-row .val { font-weight: 600; }
+
+    .quote-result {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .quote-result.visible { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.4rem;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+    }
+
+    .status.ok { border-color: var(--accent); color: var(--accent); }
+    .status.warn { border-color: var(--warning); color: var(--warning); }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    footer {
+      text-align: center;
+      padding: 0.75rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    /* Leaflet draw toolbar dark tweak */
+    .leaflet-draw-toolbar a {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>
+      🌾 Cotizador Agro
+      <span class="badge">Demo</span>
+    </h1>
+    <div style="font-size: 0.85rem; color: var(--muted);">
+      Seguros paramétricos · Cotización instantánea
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="map"></div>
+
+    <aside class="sidebar">
+      <!-- Estado del lote -->
+      <div>
+        <div class="section-title">1. Delimitar el campo</div>
+        <div id="loteStatus" class="status warn">
+          <span class="dot"></span>
+          <span>Dibujá el polígono del lote en el mapa</span>
+        </div>
+        <p class="hint">Usá la herramienta de polígono (lápiz) en el mapa. Podés editar o borrar después.</p>
+        <div style="margin-top: 0.75rem; display: flex; gap: 0.5rem;">
+          <button class="btn btn-secondary" id="btnClear" style="flex:1;" disabled>Borrar lote</button>
+        </div>
+      </div>
+
+      <!-- Datos del cultivo -->
+      <div>
+        <div class="section-title">2. Datos del cultivo</div>
+        <div class="card form-grid">
+          <div>
+            <label for="cultivo">Cultivo</label>
+            <select id="cultivo">
+              <option value="soja">Soja</option>
+              <option value="maiz">Maíz</option>
+              <option value="trigo">Trigo</option>
+              <option value="girasol">Girasol</option>
+              <option value="cebada">Cebada</option>
+              <option value="sorgo">Sorgo</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label for="campania">Campaña</label>
+              <select id="campania">
+                <option value="2025/26">2025/26</option>
+                <option value="2026/27">2026/27</option>
+              </select>
+            </div>
+            <div>
+              <label for="rendimiento">Rend. esperado (qq/ha)</label>
+              <input type="number" id="rendimiento" value="35" min="5" max="150" step="1" />
+            </div>
+          </div>
+
+          <div>
+            <label for="precio">Precio estimado (USD/qq)</label>
+            <input type="number" id="precio" value="280" min="50" max="800" step="5" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Cobertura -->
+      <div>
+        <div class="section-title">3. Cobertura</div>
+        <div class="card form-grid">
+          <div>
+            <label for="cobertura">Tipo de cobertura</label>
+            <select id="cobertura">
+              <option value="granizo">Granizo</option>
+              <option value="sequia">Sequía (paramétrico)</option>
+              <option value="multirriesgo">Multirriesgo</option>
+              <option value="helada">Helada</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="franquicia">Franquicia / Deducible</label>
+            <select id="franquicia">
+              <option value="5">5%</option>
+              <option value="10" selected>10%</option>
+              <option value="15">15%</option>
+              <option value="20">20%</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="suma">% de suma asegurada</label>
+            <select id="suma">
+              <option value="70">70%</option>
+              <option value="80" selected>80%</option>
+              <option value="90">90%</option>
+              <option value="100">100%</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumen área -->
+      <div>
+        <div class="section-title">Resumen del lote</div>
+        <div class="info-box">
+          <div class="info-row">
+            <span class="label">Área dibujada</span>
+            <span class="val" id="areaHa">— ha</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Valor de producción estimado</span>
+            <span class="val" id="valorProd">— USD</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botón cotizar -->
+      <button class="btn btn-primary" id="btnCotizar" disabled>
+        Generar cotización
+      </button>
+
+      <!-- Resultado -->
+      <div class="quote-result" id="quoteResult">
+        <div class="section-title">Cotización generada</div>
+        <div class="card">
+          <div style="text-align: center; margin-bottom: 1rem;">
+            <div style="font-size: 0.85rem; color: var(--muted);">Prima total estimada</div>
+            <div class="value" id="primaTotal">$ 0</div>
+            <div style="font-size: 0.8rem; color: var(--muted);" id="primaHa">— USD/ha</div>
+          </div>
+
+          <div class="info-row">
+            <span class="label">Suma asegurada</span>
+            <span class="val" id="sumaAsegurada">—</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Tasa aplicada</span>
+            <span class="val" id="tasa">—</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Cobertura</span>
+            <span class="val" id="cobLabel">—</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Franquicia</span>
+            <span class="val" id="franqLabel">—</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Vigencia</span>
+            <span class="val" id="vigencia">—</span>
+          </div>
+        </div>
+        <p class="hint" style="margin-top: 0.75rem;">
+          ⚠️ Demo ilustrativa. Las tarifas y condiciones no corresponden a una póliza real.
+        </p>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    Demo de cotizador agro · Leaflet + Esri Imagery · Listo para GitHub Pages
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
+  <script>
+    // ========== CONFIGURACIÓN DE TARIFAS (DEMO) ==========
+    const TARIFAS = {
+      granizo:     { soja: 2.8, maiz: 3.2, trigo: 2.5, girasol: 3.0, cebada: 2.6, sorgo: 2.9 },
+      sequia:      { soja: 4.5, maiz: 5.0, trigo: 3.8, girasol: 4.2, cebada: 3.9, sorgo: 4.0 },
+      multirriesgo:{ soja: 6.5, maiz: 7.2, trigo: 5.8, girasol: 6.8, cebada: 6.0, sorgo: 6.5 },
+      helada:      { soja: 1.8, maiz: 2.0, trigo: 3.5, girasol: 2.2, cebada: 3.2, sorgo: 1.9 }
+    };
+
+    const COBERTURA_LABELS = {
+      granizo: 'Granizo',
+      sequia: 'Sequía (paramétrico)',
+      multirriesgo: 'Multirriesgo',
+      helada: 'Helada'
+    };
+
+    // ========== MAPA ==========
+    const map = L.map('map', {
+      center: [-34.6, -58.4], // Buenos Aires aprox (ajustá a tu zona)
+      zoom: 6,
+      zoomControl: true
+    });
+
+    // Capa satelital Esri
+    const satelite = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      {
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
+        maxZoom: 19
+      }
+    ).addTo(map);
+
+    // Capa de etiquetas (opcional, para ver nombres)
+    const labels = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+      { maxZoom: 19, opacity: 0.7 }
+    ).addTo(map);
+
+    // Feature group para los dibujos
+    const drawnItems = new L.FeatureGroup();
+    map.addLayer(drawnItems);
+
+    // Controles de dibujo
+    const drawControl = new L.Control.Draw({
+      position: 'topleft',
+      draw: {
+        polygon: {
+          allowIntersection: false,
+          showArea: true,
+          shapeOptions: {
+            color: '#22c55e',
+            fillColor: '#22c55e',
+            fillOpacity: 0.35,
+            weight: 2
+          }
+        },
+        polyline: false,
+        rectangle: false,
+        circle: false,
+        circlemarker: false,
+        marker: false
+      },
+      edit: {
+        featureGroup: drawnItems,
+        remove: true
+      }
+    });
+    map.addControl(drawControl);
+
+    // Estado
+    let currentPolygon = null;
+    let areaHa = 0;
+
+    // ========== CÁLCULO DE ÁREA ==========
+    function calcularAreaHa(layer) {
+      // Leaflet.GeometryUtil no está incluido; usamos fórmula simple de esférica
+      const latlngs = layer.getLatLngs()[0];
+      if (!latlngs || latlngs.length < 3) return 0;
+
+      // Usamos el método de Leaflet si está disponible, sino aproximación
+      let areaM2 = 0;
+      try {
+        // L.GeometryUtil.geodesicArea si estuviera, sino:
+        areaM2 = L.GeometryUtil ? L.GeometryUtil.geodesicArea(latlngs) : approximateArea(latlngs);
+      } catch (e) {
+        areaM2 = approximateArea(latlngs);
+      }
+      return areaM2 / 10000; // m² → ha
+    }
+
+    // Aproximación de área geodésica (Shoelace + corrección lat)
+    function approximateArea(latlngs) {
+      let area = 0;
+      const R = 6378137; // radio terrestre aprox
+      if (latlngs.length < 3) return 0;
+
+      for (let i = 0; i < latlngs.length; i++) {
+        const j = (i + 1) % latlngs.length;
+        const xi = latlngs[i].lng * Math.PI / 180;
+        const yi = latlngs[i].lat * Math.PI / 180;
+        const xj = latlngs[j].lng * Math.PI / 180;
+        const yj = latlngs[j].lat * Math.PI / 180;
+        area += (xj - xi) * (2 + Math.sin(yi) + Math.sin(yj));
+      }
+      area = Math.abs(area * R * R / 2);
+      return area;
+    }
+
+    // ========== EVENTOS DE DIBUJO ==========
+    map.on(L.Draw.Event.CREATED, function (e) {
+      // Solo un lote a la vez
+      drawnItems.clearLayers();
+      const layer = e.layer;
+      drawnItems.addLayer(layer);
+      currentPolygon = layer;
+      actualizarArea();
+    });
+
+    map.on(L.Draw.Event.EDITED, function () {
+      actualizarArea();
+    });
+
+    map.on(L.Draw.Event.DELETED, function () {
+      currentPolygon = null;
+      areaHa = 0;
+      actualizarUI();
+    });
+
+    function actualizarArea() {
+      if (!currentPolygon) {
+        areaHa = 0;
+      } else {
+        areaHa = calcularAreaHa(currentPolygon);
+      }
+      actualizarUI();
+    }
+
+    function actualizarUI() {
+      const status = document.getElementById('loteStatus');
+      const areaEl = document.getElementById('areaHa');
+      const valorEl = document.getElementById('valorProd');
+      const btnCotizar = document.getElementById('btnCotizar');
+      const btnClear = document.getElementById('btnClear');
+
+      if (areaHa > 0) {
+        status.className = 'status ok';
+        status.innerHTML = '<span class="dot"></span><span>Lote delimitado correctamente</span>';
+        areaEl.textContent = areaHa.toFixed(2) + ' ha';
+        btnCotizar.disabled = false;
+        btnClear.disabled = false;
+
+        // Valor de producción estimado
+        const rend = parseFloat(document.getElementById('rendimiento').value) || 0;
+        const precio = parseFloat(document.getElementById('precio').value) || 0;
+        const valor = areaHa * rend * precio;
+        valorEl.textContent = formatUSD(valor);
+      } else {
+        status.className = 'status warn';
+        status.innerHTML = '<span class="dot"></span><span>Dibujá el polígono del lote en el mapa</span>';
+        areaEl.textContent = '— ha';
+        valorEl.textContent = '— USD';
+        btnCotizar.disabled = true;
+        btnClear.disabled = true;
+        document.getElementById('quoteResult').classList.remove('visible');
+      }
+    }
+
+    // Recalcular valor al cambiar inputs
+    ['rendimiento', 'precio'].forEach(id => {
+      document.getElementById(id).addEventListener('input', actualizarUI);
+    });
+
+    // Borrar lote
+    document.getElementById('btnClear').addEventListener('click', () => {
+      drawnItems.clearLayers();
+      currentPolygon = null;
+      areaHa = 0;
+      actualizarUI();
+    });
+
+    // ========== COTIZACIÓN ==========
+    document.getElementById('btnCotizar').addEventListener('click', () => {
+      if (areaHa <= 0) return;
+
+      const cultivo = document.getElementById('cultivo').value;
+      const cobertura = document.getElementById('cobertura').value;
+      const franquicia = parseFloat(document.getElementById('franquicia').value);
+      const pctSuma = parseFloat(document.getElementById('suma').value) / 100;
+      const rend = parseFloat(document.getElementById('rendimiento').value) || 0;
+      const precio = parseFloat(document.getElementById('precio').value) || 0;
+      const campania = document.getElementById('campania').value;
+
+      // Tasa base según cultivo y cobertura
+      let tasa = TARIFAS[cobertura][cultivo] || 3.0;
+
+      // Ajuste por franquicia (menor franquicia → tasa más alta)
+      const ajusteFranq = { 5: 1.25, 10: 1.0, 15: 0.85, 20: 0.75 };
+      tasa *= (ajusteFranq[franquicia] || 1);
+
+      // Suma asegurada
+      const valorProd = areaHa * rend * precio;
+      const sumaAsegurada = valorProd * pctSuma;
+
+      // Prima
+      const prima = sumaAsegurada * (tasa / 100);
+      const primaHa = areaHa > 0 ? prima / areaHa : 0;
+
+      // Mostrar
+      document.getElementById('primaTotal').textContent = formatUSD(prima);
+      document.getElementById('primaHa').textContent = formatUSD(primaHa) + ' / ha';
+      document.getElementById('sumaAsegurada').textContent = formatUSD(sumaAsegurada);
+      document.getElementById('tasa').textContent = tasa.toFixed(2) + ' %';
+      document.getElementById('cobLabel').textContent = COBERTURA_LABELS[cobertura];
+      document.getElementById('franqLabel').textContent = franquicia + ' %';
+      document.getElementById('vigencia').textContent = 'Campaña ' + campania;
+
+      document.getElementById('quoteResult').classList.add('visible');
+
+      // Scroll al resultado en mobile
+      document.getElementById('quoteResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    function formatUSD(n) {
+      return new Intl.NumberFormat('es-AR', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0
+      }).format(n);
+    }
+
+    // Leaflet.draw a veces necesita GeometryUtil; lo definimos si no existe
+    if (typeof L.GeometryUtil === 'undefined') {
+      L.GeometryUtil = {
+        geodesicArea: function (latLngs) {
+          return approximateArea(latLngs);
+        }
+      };
+    }
+
+    // Inicial
+    actualizarUI();
+  </script>
+</body>
+</html>
