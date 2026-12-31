@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cotizador de Seguros Agro — Demo</title>
 
-  <!-- Leaflet -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
 
@@ -21,7 +20,6 @@
       --danger: #ef4444;
       --warning: #f59e0b;
       --radius: 12px;
-      --shadow: 0 10px 25px -5px rgb(0 0 0 / 0.4);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -65,7 +63,7 @@
 
     .container {
       display: grid;
-      grid-template-columns: 1fr 380px;
+      grid-template-columns: 1fr 400px;
       gap: 0;
       height: calc(100vh - 70px);
       max-height: calc(100vh - 70px);
@@ -74,7 +72,7 @@
     @media (max-width: 900px) {
       .container {
         grid-template-columns: 1fr;
-        grid-template-rows: 50vh 1fr;
+        grid-template-rows: 45vh 1fr;
         height: auto;
         max-height: none;
       }
@@ -83,7 +81,7 @@
     #map {
       width: 100%;
       height: 100%;
-      min-height: 350px;
+      min-height: 320px;
       background: #1e293b;
     }
 
@@ -94,7 +92,7 @@
       padding: 1.25rem;
       display: flex;
       flex-direction: column;
-      gap: 1.25rem;
+      gap: 1.15rem;
     }
 
     @media (max-width: 900px) {
@@ -136,15 +134,9 @@
       transition: border-color 0.15s;
     }
 
-    select:focus, input:focus {
-      border-color: var(--accent);
-    }
+    select:focus, input:focus { border-color: var(--accent); }
 
-    .form-grid {
-      display: grid;
-      gap: 0.9rem;
-    }
-
+    .form-grid { display: grid; gap: 0.9rem; }
     .form-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -170,22 +162,16 @@
       color: #052e16;
       width: 100%;
     }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .btn-secondary {
       background: transparent;
       border: 1px solid var(--border);
       color: var(--text);
+      font-size: 0.85rem;
+      padding: 0.45rem 0.75rem;
     }
-
     .btn-secondary:hover {
       border-color: var(--muted);
       background: #1e293b;
@@ -195,13 +181,11 @@
       background: transparent;
       border: 1px solid var(--danger);
       color: var(--danger);
-      font-size: 0.85rem;
-      padding: 0.45rem 0.75rem;
+      font-size: 0.8rem;
+      padding: 0.3rem 0.55rem;
+      border-radius: 6px;
     }
-
-    .btn-danger:hover {
-      background: rgba(239, 68, 68, 0.15);
-    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.15); }
 
     .info-box {
       background: #0f172a;
@@ -224,17 +208,11 @@
       border-bottom: 1px solid var(--border);
       font-size: 0.9rem;
     }
-
     .info-row:last-child { border-bottom: none; }
-
     .info-row .label { color: var(--muted); }
     .info-row .val { font-weight: 600; }
 
-    .quote-result {
-      display: none;
-      animation: fadeIn 0.3s ease;
-    }
-
+    .quote-result { display: none; animation: fadeIn 0.3s ease; }
     .quote-result.visible { display: block; }
 
     @keyframes fadeIn {
@@ -258,15 +236,78 @@
       background: #0f172a;
       border: 1px solid var(--border);
     }
-
     .status.ok { border-color: var(--accent); color: var(--accent); }
     .status.warn { border-color: var(--warning); color: var(--warning); }
-
     .dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       background: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* Lista de lotes */
+    .lotes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .lote-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.7rem;
+      font-size: 0.88rem;
+    }
+
+    .lote-item .lote-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .lote-item .lote-name {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lote-item .lote-area {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .lote-item input.lote-name-input {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 0.15rem 0.3rem;
+      border-radius: 4px;
+      width: 100%;
+    }
+    .lote-item input.lote-name-input:hover,
+    .lote-item input.lote-name-input:focus {
+      border-color: var(--border);
+      background: var(--card);
+    }
+
+    .empty-lotes {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 0.75rem;
     }
 
     footer {
@@ -278,7 +319,6 @@
       background: var(--bg);
     }
 
-    /* Leaflet draw toolbar dark tweak */
     .leaflet-draw-toolbar a {
       background-color: #1e293b !important;
       border-color: #334155 !important;
@@ -292,7 +332,7 @@
       <span class="badge">Demo</span>
     </h1>
     <div style="font-size: 0.85rem; color: var(--muted);">
-      Seguros paramétricos · Cotización instantánea
+      Seguros paramétricos · Varios lotes
     </div>
   </header>
 
@@ -300,16 +340,24 @@
     <div id="map"></div>
 
     <aside class="sidebar">
-      <!-- Estado del lote -->
+      <!-- Lotes -->
       <div>
-        <div class="section-title">1. Delimitar el campo</div>
+        <div class="section-title">1. Delimitar lotes</div>
         <div id="loteStatus" class="status warn">
           <span class="dot"></span>
-          <span>Dibujá el polígono del lote en el mapa</span>
+          <span>Dibujá uno o más polígonos en el mapa</span>
         </div>
-        <p class="hint">Usá la herramienta de polígono (lápiz) en el mapa. Podés editar o borrar después.</p>
+        <p class="hint">Usá la herramienta de polígono (lápiz). Podés agregar tantos lotes como quieras.</p>
+
+        <div style="margin-top: 0.75rem;">
+          <div class="section-title" style="margin-bottom: 0.4rem;">Lotes dibujados</div>
+          <div class="lotes-list" id="lotesList">
+            <div class="empty-lotes">Ningún lote todavía</div>
+          </div>
+        </div>
+
         <div style="margin-top: 0.75rem; display: flex; gap: 0.5rem;">
-          <button class="btn btn-secondary" id="btnClear" style="flex:1;" disabled>Borrar lote</button>
+          <button class="btn btn-secondary" id="btnClearAll" style="flex:1;" disabled>Borrar todos</button>
         </div>
       </div>
 
@@ -386,12 +434,16 @@
         </div>
       </div>
 
-      <!-- Resumen área -->
+      <!-- Resumen -->
       <div>
-        <div class="section-title">Resumen del lote</div>
+        <div class="section-title">Resumen</div>
         <div class="info-box">
           <div class="info-row">
-            <span class="label">Área dibujada</span>
+            <span class="label">Cantidad de lotes</span>
+            <span class="val" id="cantLotes">0</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Área total</span>
             <span class="val" id="areaHa">— ha</span>
           </div>
           <div class="info-row">
@@ -401,7 +453,6 @@
         </div>
       </div>
 
-      <!-- Botón cotizar -->
       <button class="btn btn-primary" id="btnCotizar" disabled>
         Generar cotización
       </button>
@@ -433,6 +484,10 @@
             <span class="val" id="franqLabel">—</span>
           </div>
           <div class="info-row">
+            <span class="label">Lotes / Área</span>
+            <span class="val" id="lotesResumen">—</span>
+          </div>
+          <div class="info-row">
             <span class="label">Vigencia</span>
             <span class="val" id="vigencia">—</span>
           </div>
@@ -445,14 +500,13 @@
   </div>
 
   <footer>
-    Demo de cotizador agro · Leaflet + Esri Imagery · Listo para GitHub Pages
+    Demo de cotizador agro · Varios lotes · Leaflet + Esri Imagery · GitHub Pages
   </footer>
 
-  <!-- Scripts -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
   <script>
-    // ========== CONFIGURACIÓN DE TARIFAS (DEMO) ==========
+    // ========== TARIFAS DEMO ==========
     const TARIFAS = {
       granizo:     { soja: 2.8, maiz: 3.2, trigo: 2.5, girasol: 3.0, cebada: 2.6, sorgo: 2.9 },
       sequia:      { soja: 4.5, maiz: 5.0, trigo: 3.8, girasol: 4.2, cebada: 3.9, sorgo: 4.0 },
@@ -467,15 +521,18 @@
       helada: 'Helada'
     };
 
+    // ========== ESTADO: array de lotes ==========
+    // Cada lote: { id, name, layer, areaHa }
+    let lotes = [];
+    let nextId = 1;
+
     // ========== MAPA ==========
     const map = L.map('map', {
-      center: [-34.6, -58.4], // Buenos Aires aprox (ajustá a tu zona)
-      zoom: 6,
-      zoomControl: true
+      center: [-34.6, -58.4],
+      zoom: 6
     });
 
-    // Capa satelital Esri
-    const satelite = L.tileLayer(
+    L.tileLayer(
       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
       {
         attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
@@ -483,17 +540,14 @@
       }
     ).addTo(map);
 
-    // Capa de etiquetas (opcional, para ver nombres)
-    const labels = L.tileLayer(
+    L.tileLayer(
       'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
       { maxZoom: 19, opacity: 0.7 }
     ).addTo(map);
 
-    // Feature group para los dibujos
     const drawnItems = new L.FeatureGroup();
     map.addLayer(drawnItems);
 
-    // Controles de dibujo
     const drawControl = new L.Control.Draw({
       position: 'topleft',
       draw: {
@@ -520,33 +574,11 @@
     });
     map.addControl(drawControl);
 
-    // Estado
-    let currentPolygon = null;
-    let areaHa = 0;
-
-    // ========== CÁLCULO DE ÁREA ==========
-    function calcularAreaHa(layer) {
-      // Leaflet.GeometryUtil no está incluido; usamos fórmula simple de esférica
-      const latlngs = layer.getLatLngs()[0];
-      if (!latlngs || latlngs.length < 3) return 0;
-
-      // Usamos el método de Leaflet si está disponible, sino aproximación
-      let areaM2 = 0;
-      try {
-        // L.GeometryUtil.geodesicArea si estuviera, sino:
-        areaM2 = L.GeometryUtil ? L.GeometryUtil.geodesicArea(latlngs) : approximateArea(latlngs);
-      } catch (e) {
-        areaM2 = approximateArea(latlngs);
-      }
-      return areaM2 / 10000; // m² → ha
-    }
-
-    // Aproximación de área geodésica (Shoelace + corrección lat)
+    // ========== ÁREA ==========
     function approximateArea(latlngs) {
       let area = 0;
-      const R = 6378137; // radio terrestre aprox
-      if (latlngs.length < 3) return 0;
-
+      const R = 6378137;
+      if (!latlngs || latlngs.length < 3) return 0;
       for (let i = 0; i < latlngs.length; i++) {
         const j = (i + 1) % latlngs.length;
         const xi = latlngs[i].lng * Math.PI / 180;
@@ -555,85 +587,165 @@
         const yj = latlngs[j].lat * Math.PI / 180;
         area += (xj - xi) * (2 + Math.sin(yi) + Math.sin(yj));
       }
-      area = Math.abs(area * R * R / 2);
-      return area;
+      return Math.abs(area * R * R / 2);
     }
 
-    // ========== EVENTOS DE DIBUJO ==========
+    if (typeof L.GeometryUtil === 'undefined') {
+      L.GeometryUtil = {
+        geodesicArea: function (latLngs) {
+          return approximateArea(latLngs);
+        }
+      };
+    }
+
+    function calcularAreaHa(layer) {
+      const latlngs = layer.getLatLngs()[0];
+      if (!latlngs || latlngs.length < 3) return 0;
+      const areaM2 = L.GeometryUtil.geodesicArea(latlngs);
+      return areaM2 / 10000;
+    }
+
+    function areaTotal() {
+      return lotes.reduce((sum, l) => sum + l.areaHa, 0);
+    }
+
+    // ========== EVENTOS DIBUJO ==========
     map.on(L.Draw.Event.CREATED, function (e) {
-      // Solo un lote a la vez
-      drawnItems.clearLayers();
       const layer = e.layer;
       drawnItems.addLayer(layer);
-      currentPolygon = layer;
-      actualizarArea();
-    });
 
-    map.on(L.Draw.Event.EDITED, function () {
-      actualizarArea();
-    });
+      const id = nextId++;
+      const areaHa = calcularAreaHa(layer);
+      const name = 'Lote ' + id;
 
-    map.on(L.Draw.Event.DELETED, function () {
-      currentPolygon = null;
-      areaHa = 0;
+      // Guardamos id en el layer para poder encontrarlo al editar/borrar
+      layer._loteId = id;
+
+      lotes.push({ id, name, layer, areaHa });
       actualizarUI();
     });
 
-    function actualizarArea() {
-      if (!currentPolygon) {
-        areaHa = 0;
-      } else {
-        areaHa = calcularAreaHa(currentPolygon);
+    map.on(L.Draw.Event.EDITED, function (e) {
+      e.layers.eachLayer(function (layer) {
+        const lote = lotes.find(l => l.id === layer._loteId);
+        if (lote) {
+          lote.areaHa = calcularAreaHa(layer);
+        }
+      });
+      actualizarUI();
+    });
+
+    map.on(L.Draw.Event.DELETED, function (e) {
+      e.layers.eachLayer(function (layer) {
+        const id = layer._loteId;
+        lotes = lotes.filter(l => l.id !== id);
+      });
+      actualizarUI();
+    });
+
+    // ========== UI LOTES ==========
+    function renderLotesList() {
+      const container = document.getElementById('lotesList');
+
+      if (lotes.length === 0) {
+        container.innerHTML = '<div class="empty-lotes">Ningún lote todavía</div>';
+        return;
       }
+
+      container.innerHTML = lotes.map(l => `
+        <div class="lote-item" data-id="${l.id}">
+          <div class="lote-info">
+            <input class="lote-name-input" type="text" value="${escapeHtml(l.name)}" data-id="${l.id}" />
+            <span class="lote-area">${l.areaHa.toFixed(2)} ha</span>
+          </div>
+          <button class="btn-danger" type="button" data-delete="${l.id}" title="Eliminar lote">✕</button>
+        </div>
+      `).join('');
+
+      // Renombrar
+      container.querySelectorAll('.lote-name-input').forEach(input => {
+        input.addEventListener('change', (ev) => {
+          const id = parseInt(ev.target.dataset.id, 10);
+          const lote = lotes.find(l => l.id === id);
+          if (lote) {
+            lote.name = ev.target.value.trim() || ('Lote ' + id);
+            ev.target.value = lote.name;
+          }
+        });
+      });
+
+      // Eliminar individual
+      container.querySelectorAll('[data-delete]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = parseInt(btn.dataset.delete, 10);
+          eliminarLote(id);
+        });
+      });
+    }
+
+    function eliminarLote(id) {
+      const lote = lotes.find(l => l.id === id);
+      if (!lote) return;
+      drawnItems.removeLayer(lote.layer);
+      lotes = lotes.filter(l => l.id !== id);
       actualizarUI();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function actualizarUI() {
       const status = document.getElementById('loteStatus');
       const areaEl = document.getElementById('areaHa');
       const valorEl = document.getElementById('valorProd');
+      const cantEl = document.getElementById('cantLotes');
       const btnCotizar = document.getElementById('btnCotizar');
-      const btnClear = document.getElementById('btnClear');
+      const btnClearAll = document.getElementById('btnClearAll');
+      const total = areaTotal();
 
-      if (areaHa > 0) {
+      renderLotesList();
+      cantEl.textContent = lotes.length;
+
+      if (lotes.length > 0) {
         status.className = 'status ok';
-        status.innerHTML = '<span class="dot"></span><span>Lote delimitado correctamente</span>';
-        areaEl.textContent = areaHa.toFixed(2) + ' ha';
+        status.innerHTML = `<span class="dot"></span><span>${lotes.length} lote${lotes.length > 1 ? 's' : ''} delimitado${lotes.length > 1 ? 's' : ''}</span>`;
+        areaEl.textContent = total.toFixed(2) + ' ha';
         btnCotizar.disabled = false;
-        btnClear.disabled = false;
+        btnClearAll.disabled = false;
 
-        // Valor de producción estimado
         const rend = parseFloat(document.getElementById('rendimiento').value) || 0;
         const precio = parseFloat(document.getElementById('precio').value) || 0;
-        const valor = areaHa * rend * precio;
-        valorEl.textContent = formatUSD(valor);
+        valorEl.textContent = formatUSD(total * rend * precio);
       } else {
         status.className = 'status warn';
-        status.innerHTML = '<span class="dot"></span><span>Dibujá el polígono del lote en el mapa</span>';
+        status.innerHTML = '<span class="dot"></span><span>Dibujá uno o más polígonos en el mapa</span>';
         areaEl.textContent = '— ha';
         valorEl.textContent = '— USD';
         btnCotizar.disabled = true;
-        btnClear.disabled = true;
+        btnClearAll.disabled = true;
         document.getElementById('quoteResult').classList.remove('visible');
       }
     }
 
-    // Recalcular valor al cambiar inputs
     ['rendimiento', 'precio'].forEach(id => {
       document.getElementById(id).addEventListener('input', actualizarUI);
     });
 
-    // Borrar lote
-    document.getElementById('btnClear').addEventListener('click', () => {
+    document.getElementById('btnClearAll').addEventListener('click', () => {
       drawnItems.clearLayers();
-      currentPolygon = null;
-      areaHa = 0;
+      lotes = [];
       actualizarUI();
     });
 
     // ========== COTIZACIÓN ==========
     document.getElementById('btnCotizar').addEventListener('click', () => {
-      if (areaHa <= 0) return;
+      const total = areaTotal();
+      if (total <= 0 || lotes.length === 0) return;
 
       const cultivo = document.getElementById('cultivo').value;
       const cobertura = document.getElementById('cobertura').value;
@@ -643,33 +755,26 @@
       const precio = parseFloat(document.getElementById('precio').value) || 0;
       const campania = document.getElementById('campania').value;
 
-      // Tasa base según cultivo y cobertura
       let tasa = TARIFAS[cobertura][cultivo] || 3.0;
-
-      // Ajuste por franquicia (menor franquicia → tasa más alta)
       const ajusteFranq = { 5: 1.25, 10: 1.0, 15: 0.85, 20: 0.75 };
       tasa *= (ajusteFranq[franquicia] || 1);
 
-      // Suma asegurada
-      const valorProd = areaHa * rend * precio;
+      const valorProd = total * rend * precio;
       const sumaAsegurada = valorProd * pctSuma;
-
-      // Prima
       const prima = sumaAsegurada * (tasa / 100);
-      const primaHa = areaHa > 0 ? prima / areaHa : 0;
+      const primaHa = total > 0 ? prima / total : 0;
 
-      // Mostrar
       document.getElementById('primaTotal').textContent = formatUSD(prima);
       document.getElementById('primaHa').textContent = formatUSD(primaHa) + ' / ha';
       document.getElementById('sumaAsegurada').textContent = formatUSD(sumaAsegurada);
       document.getElementById('tasa').textContent = tasa.toFixed(2) + ' %';
       document.getElementById('cobLabel').textContent = COBERTURA_LABELS[cobertura];
       document.getElementById('franqLabel').textContent = franquicia + ' %';
+      document.getElementById('lotesResumen').textContent =
+        lotes.length + ' lote' + (lotes.length > 1 ? 's' : '') + ' · ' + total.toFixed(2) + ' ha';
       document.getElementById('vigencia').textContent = 'Campaña ' + campania;
 
       document.getElementById('quoteResult').classList.add('visible');
-
-      // Scroll al resultado en mobile
       document.getElementById('quoteResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
 
@@ -681,16 +786,6 @@
       }).format(n);
     }
 
-    // Leaflet.draw a veces necesita GeometryUtil; lo definimos si no existe
-    if (typeof L.GeometryUtil === 'undefined') {
-      L.GeometryUtil = {
-        geodesicArea: function (latLngs) {
-          return approximateArea(latLngs);
-        }
-      };
-    }
-
-    // Inicial
     actualizarUI();
   </script>
 </body>
